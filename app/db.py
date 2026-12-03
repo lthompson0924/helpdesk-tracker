@@ -3,7 +3,7 @@ import sqlite3
 from pathlib import Path
 
 DB_PATH = os.environ.get("DB_PATH", "helpdesk.db")
-SCHEMA = Path(__file__).with_names("schema.sql")
+SCHEMA = Path(__file__).with_name("schema.sql")
 
 
 def get_conn():

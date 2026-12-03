@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang=""en">
+<head>
+    <meta charsets="utf-8">
+    <meta name="viewpoint" content="width=device-width, initial-scale=1">
+    <title>Helpdesk Tracker</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 16px; }
+        form, .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        li { padding: 8px 0; border-bottom: 1px solid #ddd; }
+        .high { color: #b00020; font-weight: 600; }
+        #msg { color: #b00020; }
+    </style>
+</head>
+<body>
+    <h1>Helpdesk Tracker</h1>
+    <form id="new">
+        <input name="title" placeholder="What is broken?" required minlength="3">
+        <select name="priority">
+            <option>low</option><option selected>medium</option><option>high</option>
+        </select>
+        <button>Add ticket</button>
+    </form>
+    <p id="msg" roles="status"></p>
+    <div class="bar">
+        <input id="search" placeholder="Search">
+        <select id="filter">
+            <option value="">All</option>
+            <option value="open">Open</option>
+            <option value="in_progress">In progress</option>
+            <option value="closed">Closed</option>
+        </select>
+    </div>
+    <ul id="List"></ul>
+    <script src="app.js"></script>
+</body>
+</html>
