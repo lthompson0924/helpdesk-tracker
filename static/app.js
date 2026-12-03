@@ -13,6 +13,7 @@ async function api(path, options) {
 }
 
 async function load() {
+    loadStats();
     const params = new URLSearchParams();
     if ($("#filter").value) params.set("status", $("#filter").value);
     if ($("#search").value) params.set("q", $("#search").value);
@@ -53,4 +54,26 @@ $("#new").addEventListener("submit", async (e) => {
 
 $("#filter").addEventListener("change", load);
 $("#search").addEventListener("input", load);
+
+async function loadStats() {
+    const s = await api("/api/stats");
+    const box = $("#stats");
+    box.replaceChildren();
+    const cards = [
+        ["Open", s.by_status.open || 0],
+        ["In progress", s.by_status.in_progress || 0],
+        ["Closed", s.by_status.closed || 0],
+        ["Avg days to close", s.avg_days_to_close ?? "n/a"],
+    ];
+    for (const [label, value] of cards) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const num = document.createElement("strong");
+        num.textContent = value;
+        const text = document.createElement("span");
+        text.textContent = label;
+        card.append(num, text);
+        box.append(card);
+    }
+}
 load();

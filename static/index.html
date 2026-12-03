@@ -10,10 +10,14 @@
         li { padding: 8px 0; border-bottom: 1px solid #ddd; }
         .high { color: #b00020; font-weight: 600; }
         #msg { color: #b00020; }
+        #stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0;}
+        .card { border: 1px solid #ddd; border-radius: 8px; padding: 10px 16px; min-width: 110px; }
+        .card strong { display: block; font-size: 1.6rem; }
     </style>
 </head>
 <body>
     <h1>Helpdesk Tracker</h1>
+    <div id="stats"></div>
     <form id="new">
         <input name="title" placeholder="What is broken?" required minlength="3">
         <select name="priority">
@@ -31,7 +35,7 @@
             <option value="closed">Closed</option>
         </select>
     </div>
-    <ul id="List"></ul>
+    <ul id="list"></ul>
     <script src="app.js"></script>
 </body>
 </html>
