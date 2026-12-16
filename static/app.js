@@ -1,8 +1,13 @@
 const $ = (s) => document.querySelector(s);
 
+let token = sessionStorage.getItem("token") || "";
+
 async function api(path, options) {
     const res = await fetch(path, {
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: "Bearer " + token} : {}),
+        },
         ...options,
     });
     if (!res.ok) {
@@ -10,6 +15,12 @@ async function api(path, options) {
         throw new Error(typeof body.detail === "string" ? body.detail : "Please check your input");
     }
     return res.status === 204 ? null : res.json();
+}
+
+async function authentication(path, email, password){
+    const out = await api(path, { method: "POST", body: JSON.stringify({ email, password }) });
+    token = out.token;
+    sessionStorage.setItem("token", token);
 }
 
 async function load() {
@@ -54,6 +65,19 @@ $("#new").addEventListener("submit", async (e) => {
 
 $("#filter").addEventListener("change", load);
 $("#search").addEventListener("input", load);
+
+$("#login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+        await authentication(e.submitter.value, f.get("email"), f.get("password"));
+        e.target.reset();
+        $("#msg").textContent = "";
+        load();
+    } catch (err) {
+        $("#msg").textContent = err.message;
+    }
+});
 
 async function loadStats() {
     const s = await api("/api/stats");

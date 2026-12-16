@@ -2,11 +2,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.db import get_conn, init_db
+
+import sqlite3
+from app.auth import current_user, hash_password, new_session, verify_password
 
 
 @asynccontextmanager
@@ -14,7 +17,9 @@ async def lifespan(app):
     init_db()
     yield
 
+
 app = FastAPI(title="Helpdesk Tracker", lifespan=lifespan)
+
 
 Priority = Literal["low", "medium", "high"]
 Status = Literal["open", "in_progress", "closed"]
@@ -58,11 +63,11 @@ def fetch_ticket(conn, ticket_id):
 
 
 @app.post("/api/tickets", status_code=201)
-def create_ticket(t: TicketIn):
+def create_ticket(t: TicketIn, user: dict = Depends(current_user)):
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO tickets (title, description, category, priority) VALUES (?, ?, ?, ?)",
-            (t.title, t.description, t.category, t.priority),
+            "INSERT INTO tickets (title, description, category, priority, created_by) VALUES (?, ?, ?, ?, ?)",
+            (t.title, t.description, t.category, t.priority, user["id"]),
         )
         return fetch_ticket(conn, cur.lastrowid)
 
@@ -74,7 +79,7 @@ def get_ticket(ticket_id: int):
 
 
 @app.patch("/api/tickets/{ticket_id}")
-def update_ticket(ticket_id: int, changes: TicketUpdate):
+def update_ticket(ticket_id: int, changes: TicketUpdate, user: dict = Depends(current_user)):
     data = changes.model_dump(exclude_unset=True)
     if not data:
         raise HTTPException(400, "Nothing to update")
@@ -91,7 +96,7 @@ def update_ticket(ticket_id: int, changes: TicketUpdate):
 
 
 @app.delete("/api/tickets/{ticket_id}", status_code=204)
-def delete_ticket(ticket_id: int):
+def delete_ticket(ticket_id: int, user: dict = Depends(current_user)):
     with get_conn() as conn:
         fetch_ticket(conn, ticket_id)
         conn.execute("DELETE FROM tickets WHERE id = ?", (ticket_id,))
@@ -108,6 +113,33 @@ def stats():
             "SELECT ROUND(AVG(julianday(closed_at) - julianday(created_at)), 1) "
             "FROM tickets WHERE closed_at IS NOT NULL").fetchone()[0]
     return {"by_status": by_status, "by_category": by_category, "avg_days_to_close": avg_days}
+
+
+class Credentials(BaseModel):
+    email: str = Field(min_length=5, max_length=120)
+    password: str = Field(min_length=8, max_length=200)
+
+
+@app.post("/api/register", status_code=201)
+def register(c: Credentials):
+    try:
+        with get_conn() as conn:
+            cur = conn.execute(
+                "INSERT INTO users (email, password_hash) VALUES (?, ?)",
+                (c.email.lower(), hash_password(c.password)))
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "That email is already registered")
+    return {"token": new_session(cur.lastrowid)}
+
+
+@app.post("/api/login")
+def login(c: Credentials):
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT id, password_hash FROM users WHERE email =?", (c.email.lower(),)).fetchone()
+    if row is None or not verify_password(c.password, row["password_hash"]):
+        raise HTTPException(401, "Wrong email or password")
+    return {"token": new_session(row["id"])}
 
 
 STATIC = Path(__file__).resolve().parent.parent / "static"

@@ -17,6 +17,14 @@
 </head>
 <body>
     <h1>Helpdesk Tracker</h1>
+    <form id="login">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password (8+ characters)" required minlength="8">
+        <button value="/api/login">Log in</button>
+        <button value="/api/register">Register</button>
+    </form>
+    <p id="who"></p>
+
     <div id="stats"></div>
     <form id="new">
         <input name="title" placeholder="What is broken?" required minlength="3">
