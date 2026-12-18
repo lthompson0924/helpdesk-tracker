@@ -1,6 +1,8 @@
-# helpdesk-tracker
+# Helpdesk Tracker
 
 [![tests](https://github.com/lthompson0924/helpdesk-tracker/actions/workflows/tests.yml/badge.svg)](https://github.com/lthompson0924/helpdesk-tracker/actions/workflows/tests.yml)
+
+**Live demo:** https://helpdesk-tracker-production-7ad7a564.up.railway.app
 
 A full-stack IT helpdesk ticketing system with a REST API, user accounts, and automated tests, built to model the ticket workflow I support in my day-to-day IT role.
 
@@ -18,10 +20,11 @@ A full-stack IT helpdesk ticketing system with a REST API, user accounts, and au
 ## Tech Stacks
 
 - **Backend:** Python, FastAPI, Pydantic
-- **Datebase:** SQLite (schema with CHECK constraints and foreign keys)
+- **Database:** SQLite (schema with CHECK constraints and foreign keys)
 - **Frontend:** HTML, vanilla JavaScript (Fetch API)
 - **Security:** scrypt password hashing, token-based sessions, parameterized SQL, XSS-safe rendering
 - **Testing & CI:** pytest, FastAPI TestClient, GitHub Actions
+- **Deployment:** Docker, Railway (persistent volume for SQLite)
 
 ## Getting started
 
